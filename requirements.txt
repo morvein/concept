@@ -1,0 +1,6 @@
+httpx>=0.28.1,<0.29
+dnspython>=2.7,<3
+beautifulsoup4>=4.12,<5
+playwright>=1.48,<2
+tldextract>=5.3,<6
+rich>=13.9,<15
