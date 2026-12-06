@@ -2,24 +2,24 @@
 
 # CONCEPT
 
-**CONCEPT** — консольный OSINT-инструмент проекта **Concept of Truth** для исследования публичной информации о доменах, веб-сайтах и их инфраструктуре.
+**CONCEPT** is a command-line OSINT tool developed as part of the **Concept of Truth** project. It collects public information about domains, websites, and their infrastructure.
 
-Компактная консольная OSINT-утилита на Python 3.11+ для анализа публичной информации о доменах. Минималистичное англоязычное меню с крупной голубой ASCII-надписью `CONCEPT` и строкой `Author : morvein`. Без черепа и строк Tool/Version.
+A compact Python 3.11+ utility with a minimal English terminal interface, a large cyan `CONCEPT` ASCII title, and an `Author : morvein` credit.
 
-## Возможности
+## Features
 
-- **IP Lookup:** A/AAAA, PTR, IP RDAP через IANA Bootstrap, ASN и владелец сети из RIPEstat, приблизительные страна/регион/город из ipapi.co. Известные CDN отмечаются отдельно; IP пограничного узла не называется исходным сервером. Неизвестный хостинг или прокси не угадывается.
-- **Domain Lookup:** RDAP для корневого регистрируемого домена; регистратор, даты, возраст, статусы, nameservers, DNSSEC и публичная организация-регистрант. WHOIS на TCP/43 используется при недоступном RDAP; сервер определяется через IANA.
-- **Contact Search:** главная страница, переданный путь и найденные внутренние страницы контактов, компании и юридической информации. Email, телефоны, организации, адреса, реквизиты, социальные сети и мессенджеры; у каждого значения указаны страницы-источники. Поддерживаются HTML, mailto/tel, JSON-LD и microdata. Дубликаты объединяются.
-- **Subdomain Search:** crt.sh, архивные публичные результаты urlscan.io и ссылки сайта. Обработка wildcard, фильтрация по границе домена, проверка A/AAAA. Имена с ответами DNS, исторические неразрешающиеся имена и ошибки DNS выводятся отдельно. Перебора имён и сканирования портов нет.
-- **Technology Detection:** 23 технологии в девяти категориях. Заголовки, HTML, метатеги, адреса JS, имена cookie и CNAME. Каждая технология сопровождается признаком; версия выводится только при явном указании. Правила находятся в `data/signatures.json`.
-- **Full Scan:** все пять модулей асинхронно с общим кэшем DNS, HTTP, robots.txt и отрисованного HTML. Отказ отдельного источника или модуля не прерывает остальные.
+- **IP Lookup:** A/AAAA records, reverse DNS, IP RDAP through IANA Bootstrap, ASN and network ownership from RIPEstat, and approximate country, region, and city from ipapi.co. Known CDNs are identified separately; an edge IP is never presented as the origin server. Hosting providers and proxies are not guessed without evidence.
+- **Domain Lookup:** RDAP for the registrable root domain, including registrar, registration dates, domain age, status, nameservers, DNSSEC, and public registrant organization details. WHOIS over TCP/43 is used when RDAP is unavailable, with the server discovered through IANA.
+- **Contact Search:** examines the homepage, the supplied URL path, and relevant internal contact, company, and legal pages. Extracts organizational emails, phone numbers, names, addresses, legal identifiers, social profiles, and messenger links. Every contact includes its source page URLs. Supports HTML, mailto/tel links, JSON-LD, and microdata; duplicates are merged.
+- **Subdomain Search:** uses crt.sh, public historical urlscan.io results, and website links. Handles wildcard entries, filters candidates by domain boundaries, and checks A/AAAA records. Resolving hosts, historical unresolved names, and DNS errors are listed separately. No subdomain brute force or port scanning.
+- **Technology Detection:** identifies 23 technologies across nine categories using headers, HTML, meta tags, script URLs, cookie names, and CNAME records. Every detection includes evidence; versions are shown only when explicitly exposed. Rules are stored in `data/signatures.json`.
+- **Full Scan:** runs all five modules asynchronously with shared DNS, HTTP, robots.txt, and rendered HTML caches. An individual source or module failure does not stop the others.
 
-Ввод `shop.example.co.uk` сохраняется как хост для IP/HTTP, а регистрационные запросы идут к `example.co.uk`. Корень определяется по встроенному снимку Public Suffix List из установленного `tldextract`, без отдельных фоновых запросов. IDN преобразуются в ASCII. Обновить снимок можно обновлением `tldextract` в пределах `requirements.txt`.
+For an input such as `shop.example.co.uk`, IP and HTTP lookups target that hostname, while registration queries use `example.co.uk`. The root domain is determined using the Public Suffix List snapshot bundled with the installed `tldextract` package, without background requests. Internationalized domain names are converted to ASCII. Update the snapshot by upgrading `tldextract` within the version range in `requirements.txt`.
 
-## Установка: Windows PowerShell
+## Installation: Windows PowerShell
 
-Установите Python 3.11 или новее, затем откройте папку проекта:
+Install Python 3.11 or later, then open the project directory:
 
 ```powershell
 py -3 -m venv .venv
@@ -28,16 +28,16 @@ py -3 -m venv .venv
 .\.venv\Scripts\python.exe main.py
 ```
 
-Активация виртуального окружения и изменение Execution Policy не требуются.
+You do not need to activate the virtual environment or change PowerShell's execution policy.
 
-В текущей рабочей папке `.venv` уже подготовлена. Для проверок Chromium установлен локально в `.runtime/browsers`. Чтобы использовать эту установку:
+If Chromium is installed locally in `.runtime/browsers`, select that installation with:
 
 ```powershell
 $env:PLAYWRIGHT_BROWSERS_PATH = "$PWD\.runtime\browsers"
 .\.venv\Scripts\python.exe main.py
 ```
 
-## Установка: Linux
+## Installation: Linux
 
 ```bash
 python3 -m venv .venv
@@ -46,14 +46,19 @@ python3 -m venv .venv
 .venv/bin/python main.py
 ```
 
-Системные библиотеки Chromium могут потребовать прав администратора при установке `--with-deps`. Без Chromium обычный HTML продолжает обрабатываться; если понадобится JavaScript, появится явный статус `Unavailable` для отрисовки.
+Installing Chromium's system libraries with `--with-deps` may require administrator privileges. Static HTML processing still works without Chromium; if JavaScript rendering is needed, the rendering step reports `Unavailable`.
 
-## Запуск
+## Usage
 
-Без аргументов открывается меню:
+Run without arguments to open the menu:
 
 ```text
-    CONCEPT
+       ______ ____   _   __ ______ ______ ____  ______
+      / ____// __ \ / | / // ____// ____// __ \/_  __/
+     / /    / / / //  |/ // /    / __/  / /_/ / / /
+    / /___ / /_/ // /|  // /___ / /___ / ____/ / /
+    \____/ \____//_/ |_/ \____//_____//_/     /_/
+
     Author : morvein
 
     [01] IP Lookup
@@ -67,7 +72,7 @@ python3 -m venv .venv
 
 ```
 
-Прямой запуск (на Linux замените путь к интерпретатору на `.venv/bin/python`):
+Run a lookup directly (on Linux, replace the interpreter path with `.venv/bin/python`):
 
 ```powershell
 .\.venv\Scripts\python.exe main.py example.com
@@ -77,11 +82,11 @@ python3 -m venv .venv
 .\.venv\Scripts\python.exe main.py example.com --max-pages 3 --timeout 15
 ```
 
-`--module`: `ip`, `domain`, `contacts`, `subdomains`, `technologies`, `full` (по умолчанию). `--timeout`: 1–60 секунд на сетевую операцию; это не общий дедлайн Full Scan. `--max-pages`: 1–10, по умолчанию 10. `--no-browser` отключает JavaScript fallback.
+`--module` accepts `ip`, `domain`, `contacts`, `subdomains`, `technologies`, or `full` (default). `--timeout` sets a limit of 1–60 seconds per network operation, rather than a total deadline for Full Scan. `--max-pages` accepts 1–10 and defaults to 10. `--no-browser` disables the JavaScript fallback.
 
-Enter после поиска возвращает меню. Ctrl+C во время поиска отменяет текущий анализ и возвращает меню; в главном меню завершает программу. В прямом запуске отмена возвращает код 130. Код 1 означает недоступность всех запрошенных модулей; отсутствие найденных данных считается нормальным результатом. Некорректные аргументы возвращают код 2.
+Press Enter after a lookup to return to the menu. Ctrl+C cancels an active scan and returns to the menu; at the main menu, it exits the application. Cancelling a direct invocation returns exit code 130. Exit code 1 means all requested modules were unavailable; finding no data is treated as a normal result. Invalid arguments return exit code 2.
 
-Покупка API-ключей не требуется. Если urlscan ограничивает анонимный поиск, можно передать необязательный ключ своего аккаунта:
+No paid API key is required. If urlscan restricts anonymous searches, you can provide an optional key from your account:
 
 ```powershell
 $env:URLSCAN_API_KEY = "your-key"
@@ -91,61 +96,61 @@ $env:URLSCAN_API_KEY = "your-key"
 export URLSCAN_API_KEY="your-key"
 ```
 
-Ключ не печатается и не пересылается на другой хост при перенаправлении.
+The key is never printed or forwarded to another host during a redirect.
 
-## Ограничения и статусы
+## Limits and result statuses
 
-- Контактный обход ограничен десятью попытками загрузки страниц на введённом хосте и его www-алиасе. Страницы других хостов не обходятся. robots.txt проверяется для каждой страницы и динамического ресурса; поддерживаются группы User-agent, Allow/Disallow, wildcard, длиннейшее правило, Crawl-delay и Request-rate. При недоступном robots.txt обход останавливается, кроме ответов 404/410. Задержка сайта свыше 30 секунд приводит к пропуску с пояснением.
-- Между запросами к одному origin выдерживается не менее секунды, одновременно выполняется не более восьми HTTP-запросов и шестнадцати DNS-запросов. После HTTP 429 или исчерпания лимита origin больше не запрашивается до следующего анализа. Автоматических повторов, обхода CAPTCHA и входа в аккаунты нет.
-- Playwright запускается лениво для HTML с малым количеством текста и скриптами. Все сетевые запросы страницы перехватываются и обслуживаются тем же защищённым HTTPX-клиентом: только GET на целевой сайт, максимум 40 ресурсов на страницу. Изображения, шрифты, медиа, WebSocket, Service Worker и сторонние ресурсы блокируются. Поэтому некоторые приложения с внешними API или сложным рендерингом могут дать неполные результаты.
-- Частные, локальные, link-local, CGNAT, multicast, документационные и иные непубличные IP блокируются, включая IPv6 и переходные адреса. Если DNS содержит публичные и непубличные адреса одновременно или одна семья адресов не проверена, соединение запрещено. HTTP соединяется именно с проверенным IP, сохраняя TLS SNI, проверку сертификата и Host. Перенаправления проверяются заново; прокси из окружения отключены. WHOIS также подключается только к проверенному публичному IP.
-- Максимум 8 MiB распакованного HTTP-ответа, 512 KiB для robots.txt и WHOIS, пять HTTP-перенаправлений, 1 000 кандидатов поддоменов и пять страниц urlscan по 100 записей. При достижении ограничения выводится пояснение о неполноте. Эти источники не гарантируют полный список поддоменов.
-- `Not Found` — успешная проверка без данных; `Unavailable` — ошибка/блокировка/неподдерживаемый ответ; `Redacted` — явное скрытие регистрационных сведений; `Timeout` — превышен тайм-аут; `Rate Limited` — ограничение источника; `API Key Required` — источник требует ключ. `OK` и `Partial` описывают итог модуля. Детальные статусы каждого отказавшего источника выводятся отдельно.
-- Внешние заголовки и сигнатуры могут быть изменены владельцем сайта. Отсутствие признака не доказывает отсутствие технологии, CDN или прокси. Геолокация приблизительная; владелец IP-сети не обязательно является хостером сайта. Извлекаются только публичные организационные контакты; скрытые элементы и JSON-LD типа Person не используются как источники контактов.
+- Contact crawling is limited to ten page-fetch attempts on the supplied host and its www alias. Pages on other hosts are not crawled. Each page and dynamic resource is checked against robots.txt. Supported directives include User-agent groups, Allow/Disallow, wildcards, longest-rule matching, Crawl-delay, and Request-rate. Crawling stops if robots.txt is unavailable, except for HTTP 404/410 responses. A requested delay above 30 seconds causes the page to be skipped with an explanation.
+- Requests to the same origin are spaced at least one second apart, with at most eight concurrent HTTP requests and sixteen concurrent DNS queries. After HTTP 429 or quota exhaustion, no further requests are sent to that origin during the current analysis. There are no automatic retries, CAPTCHA bypasses, or account logins.
+- Playwright starts only when HTML contains little visible text and includes scripts. Browser network requests are intercepted and handled by the same protected HTTPX client: GET requests to the target website only, with a maximum of 40 resources per page. Images, fonts, media, WebSockets, service workers, and third-party resources are blocked. Applications relying on external APIs or complex rendering may therefore produce incomplete results.
+- Private, local, link-local, CGNAT, multicast, documentation, and other non-public addresses are blocked, including IPv6 and transition addresses. Connections are rejected if DNS returns a mix of public and non-public addresses, or if an address family cannot be validated. HTTP connects to the validated IP while preserving TLS SNI, certificate verification, and the Host header. Redirects are validated again; environment proxies are disabled. WHOIS also connects only to validated public IP addresses.
+- Limits: 8 MiB per decompressed HTTP response, 512 KiB for robots.txt and WHOIS, five HTTP redirects, 1,000 subdomain candidates, and five urlscan pages of 100 records each. Reaching a limit produces an explicit notice about incomplete results. These sources do not guarantee a complete subdomain inventory.
+- `Not Found`: a successful lookup with no data. `Unavailable`: an error, blocked request, or unsupported response. `Redacted`: registration data was explicitly withheld. `Timeout`: a request exceeded its time limit. `Rate Limited`: the source imposed a quota. `API Key Required`: the source requires a key. `OK` and `Partial` describe the overall module result. Individual source failures are listed separately.
+- Website owners can change headers and signatures. Missing evidence does not prove the absence of a technology, CDN, or proxy. Geolocation is approximate, and an IP network owner is not necessarily the website's hosting provider. Only public organizational contacts are extracted; hidden elements and Person-type JSON-LD are excluded from contact sources.
 
-## Источники и документация
+## Data sources and documentation
 
-Форматы и ограничения изучены 6 декабря 2026 года. Рабочие запросы выполняются напрямую к указанным сервисам:
+Response formats and usage limits were reviewed on December 6, 2026. Requests are sent directly to these services:
 
-| Источник | Формат и использование | Ограничения |
+| Source | Format and usage | Limits |
 | --- | --- | --- |
-| [IANA Bootstrap](https://www.iana.org/assignments/rdap-dns/rdap-dns.xhtml), [JSON-реестры](https://data.iana.org/rdap/), [RFC 9224](https://www.rfc-editor.org/rfc/rfc9224.html) | `services: [[keys, urls]]`; `dns.json`, `ipv4.json`, `ipv6.json`; для IP выбирается самое специфичное совпадение | Кэш на время анализа |
-| [RDAP, RFC 9083](https://www.rfc-editor.org/rfc/rfc9083.html) | `domain/{domain}`, `ip/{address}`; events, entities/vCard, nameservers, secureDNS | Лимиты задаёт конкретный реестр; 429 отображается отдельно |
-| [WHOIS, RFC 3912](https://www.rfc-editor.org/rfc/rfc3912.html) | TCP/43, CRLF, сервер зоны из `whois.iana.org` | Свободный текст; распознавание полей зависит от формата реестра; порт может быть закрыт провайдером |
-| [DNS / dnspython](https://dnspython.readthedocs.io/en/stable/async-resolver-class.html) | Системный DNS-резолвер, A/AAAA/PTR/CNAME | NXDOMAIN и NoAnswer отделены от тайм-аутов и ошибок |
-| [RIPEstat](https://stat.ripe.net/docs/data-api/ripestat-data-api), [prefix-overview](https://stat.ripe.net/docs/data-api/api-endpoints/prefix-overview.html) | `https://stat.ripe.net/data/prefix-overview/data.json?resource=IP`; `data.asns[].asn/holder` | Сервис допускает 8 одновременных запросов; для регулярных >1 000 запросов в день просит регистрацию |
-| [ipapi.co](https://ipapi.co/api/) | `https://ipapi.co/{IP}/json/`; country_name, region, city, asn, org | Бесплатный доступ ограничен политикой сервиса; HTTP 429 и JSON error обрабатываются |
-| [crt.sh](https://crt.sh/), [репозиторий оператора](https://github.com/crtsh/certwatch_db), [обсуждение JSON](https://github.com/crtsh/certwatch_db/issues/38) | `https://crt.sh/?q=%25.example.com&output=json`; массив с многострочным `name_value` | Публичный JSON-интерфейс без формального SLA или опубликованной стабильной квоты. Один запрос на анализ; 502 не считается пустым результатом |
-| [urlscan Search](https://docs.urlscan.io/apis/urlscan-openapi/search/searchdatasource), [поля](https://docs.urlscan.io/pages/search-api-reference), [лимиты](https://docs.urlscan.io/pages/api-rate-limits) | GET `/api/v1/search/`, `q=page.domain:example.com`, results, page.domain, task.url, sort/search_after | Квоты зависят от доступа; учитываются X-Rate-Limit и 429. История анонимного поиска может быть ограничена. Новые сканы не отправляются |
-| [Публичные страницы](https://www.rfc-editor.org/rfc/rfc9309.html) | HTTPX + BeautifulSoup4; Playwright только при необходимости | robots.txt, ограниченный обход, без стороннего сбора и обхода защит |
+| [IANA Bootstrap](https://www.iana.org/assignments/rdap-dns/rdap-dns.xhtml), [JSON registries](https://data.iana.org/rdap/), [RFC 9224](https://www.rfc-editor.org/rfc/rfc9224.html) | `services: [[keys, urls]]`; `dns.json`, `ipv4.json`, `ipv6.json`; longest-prefix matching for IP addresses | Cached for the duration of an analysis |
+| [RDAP, RFC 9083](https://www.rfc-editor.org/rfc/rfc9083.html) | `domain/{domain}`, `ip/{address}`; events, entities/vCard, nameservers, secureDNS | Registry-specific quotas; HTTP 429 is reported separately |
+| [WHOIS, RFC 3912](https://www.rfc-editor.org/rfc/rfc3912.html) | TCP/43, CRLF; TLD server discovered through `whois.iana.org` | Free-form text; field parsing depends on the registry format; your network provider may block the port |
+| [DNS / dnspython](https://dnspython.readthedocs.io/en/stable/async-resolver-class.html) | System DNS resolver, A/AAAA/PTR/CNAME | NXDOMAIN and NoAnswer are distinguished from timeouts and errors |
+| [RIPEstat](https://stat.ripe.net/docs/data-api/ripestat-data-api), [prefix-overview](https://stat.ripe.net/docs/data-api/api-endpoints/prefix-overview.html) | `https://stat.ripe.net/data/prefix-overview/data.json?resource=IP`; `data.asns[].asn/holder` | Up to 8 concurrent requests; registration is requested for regular usage above 1,000 requests per day |
+| [ipapi.co](https://ipapi.co/api/) | `https://ipapi.co/{IP}/json/`; country_name, region, city, asn, org | Free access is subject to provider limits; HTTP 429 and JSON errors are handled |
+| [crt.sh](https://crt.sh/), [operator repository](https://github.com/crtsh/certwatch_db), [JSON discussion](https://github.com/crtsh/certwatch_db/issues/38) | `https://crt.sh/?q=%25.example.com&output=json`; an array with multiline `name_value` fields | Public JSON interface without a formal SLA or published stable quota. One request per analysis; HTTP 502 is not treated as an empty result |
+| [urlscan Search](https://docs.urlscan.io/apis/urlscan-openapi/search/searchdatasource), [fields](https://docs.urlscan.io/pages/search-api-reference), [rate limits](https://docs.urlscan.io/pages/api-rate-limits) | GET `/api/v1/search/`, `q=page.domain:example.com`, results, page.domain, task.url, sort/search_after | Access-specific quotas; X-Rate-Limit headers and HTTP 429 are respected. Anonymous search history may be restricted. No new scans are submitted |
+| [Public website content](https://www.rfc-editor.org/rfc/rfc9309.html) | HTTPX + BeautifulSoup4; Playwright only when needed | robots.txt, bounded crawling, no third-party contact crawling or protection bypasses |
 
-IPinfo, ICANN Lookup, Wappalyzer, crt.sh и Sherlock использованы как референсы структуры вывода и минималистичного интерфейса. Это самостоятельная утилита; платные API этих продуктов не требуются.
+IPinfo, ICANN Lookup, Wappalyzer, crt.sh, and Sherlock informed the output structure and minimal terminal interface. CONCEPT is an independent utility and does not require their paid APIs.
 
-## Структура
+## Project structure
 
 ```text
-main.py                  # меню, прямой запуск, Full Scan, вывод
-utils.py                 # Target, PSL, безопасный HTTP/DNS, robots, кэш, Playwright
+main.py                   # Menu, direct invocation, Full Scan, output
+utils.py                  # Target, PSL, guarded HTTP/DNS, robots, cache, Playwright
 modules/ip.py
 modules/domain.py
 modules/contacts.py
 modules/subdomains.py
 modules/technologies.py
-data/signatures.json     # расширяемые признаки технологий
+data/signatures.json      # Extensible technology signatures
 requirements.txt
-LICENSE                  # лицензия MIT
-assets/concept-banner.png # баннер проекта
-tests/test_core.py       # независимые проверки с фикстурами
-tests/test_dynamic.py    # проверка настоящего Chromium на фикстурах
-tests/live_smoke.py       # явная проверка публичных источников
-tests/live_suite.py       # расширенные живые проверки без моков
+LICENSE                   # MIT license
+assets/concept-banner.png # Project banner
+tests/test_core.py        # Isolated tests with fixtures
+tests/test_dynamic.py     # Real Chromium with fixture content
+tests/live_smoke.py       # Explicit live checks of public sources
+tests/live_suite.py       # Extended live checks without mocks
 ```
 
-Модули экспортируют `async lookup(ctx)` и возвращают словарь с `title`, `target`, `status`, `fields`, `sections`, `sources`, `issues`. Их можно запускать независимо внутри `async with Context(normalize(value)) as ctx`. Контекст хранится только в памяти до завершения анализа.
+Each module exposes `async lookup(ctx)` and returns a dictionary containing `title`, `target`, `status`, `fields`, `sections`, `sources`, and `issues`. Modules can run independently inside `async with Context(normalize(value)) as ctx`. The context is kept in memory only for the duration of an analysis.
 
-Новая сигнатура добавляется в JSON как объект с `name`, `category`, `rules`. Правило содержит `source` (`html`, `script`, `header`, `meta`, `cookie`, `dns`), регулярное выражение `pattern`, для заголовков/метатегов — `key`, при явной версии — номер группы `version_group`. Одного совпадения достаточно; найденный фрагмент выводится как доказательство. Для cookie выводится только имя, без значения сессии.
+To add a signature, insert a JSON object with `name`, `category`, and `rules`. Each rule defines a `source` (`html`, `script`, `header`, `meta`, `cookie`, or `dns`) and a regular-expression `pattern`. Header and meta rules also specify a `key`. Use `version_group` to identify a capture group containing an explicit version. A single match is sufficient; its matching fragment is shown as evidence. Cookie evidence includes only the cookie name, never a session value.
 
-## Проверки
+## Testing
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_*.py" -v
@@ -162,14 +167,14 @@ CONCEPT_TEST_BROWSER=1 .venv/bin/python -m unittest discover -s tests -p 'test_d
 .venv/bin/python tests/live_suite.py
 ```
 
-Обычные тесты не требуют сети. Динамический тест использует установленный Chromium и подставляет HTML/JSON в памяти; настоящих запросов к тестовым URL нет. `live_smoke.py` выполняет реальный Full Scan `example.com` с ограничением двух контактных страниц и поиск контактов на трёх страницах `www.python.org`; ошибки внешних сервисов выводятся явно. Проверено на Windows с Python 3.12; Linux-инструкции предоставлены, но на Linux в этой среде не запускались.
+The regular tests do not require network access. The dynamic test uses an installed Chromium browser with in-memory HTML/JSON fixtures; it sends no real requests to the fixture URLs. `live_smoke.py` performs a real Full Scan of `example.com` with a two-page contact limit, followed by a three-page contact search on `www.python.org`. External service errors are reported explicitly. Tested on Windows with Python 3.12; the Linux instructions have not been executed in this environment.
 
-`live_suite.py` выполняет расширенный набор настоящих запросов: IP/DNS/RDAP/WHOIS, IDN, контакты организаций, технологии нескольких сайтов, Chromium на JS-странице, поддомены, Full Scan, общий кэш, статусы HTTP, тайм-ауты, robots.txt, блокировку частных адресов и перенаправлений, а также интерактивный запуск CLI. Ответы не подменяются. Между проверками запросы выполняются последовательно с обычными ограничениями утилиты; отчёт с фактическими данными сохраняется в `.runtime/live-results.json`. `PASS` означает выполненные проверки, `EXTERNAL` — проверку, заблокированную источником или сетью (не считается успехом), `FAIL` — невыполненное утверждение или неожиданную ошибку. Для воспроизведения динамических проверок требуется установленный Chromium; локальная установка `.runtime/browsers` подхватывается этим тестовым сценарием автоматически.
+`live_suite.py` runs extended checks using real requests: IP/DNS/RDAP/WHOIS, IDNs, organizational contacts, technology detection on several websites, Chromium on a JavaScript page, subdomains, Full Scan, shared caching, HTTP statuses, timeouts, robots.txt, private-address and redirect protection, and interactive CLI operation. Responses are not mocked. Test cases run sequentially using the utility's normal request limits. Evidence is saved to `.runtime/live-results.json`. `PASS` means the assertions passed; `EXTERNAL` means a source or network restriction prevented verification and does not count as a pass; `FAIL` means an assertion failed or an unexpected error occurred. Dynamic checks require an installed Chromium browser; this test script automatically detects a local installation in `.runtime/browsers`.
 
-Последние результаты, исправления и ограничения: [tests/LIVE_TEST_RESULTS.md](tests/LIVE_TEST_RESULTS.md). Выборочный повтор без лишних запросов к остальным источникам: `python tests/live_suite.py --only "WHOIS" "Contacts:"`. Предыдущие попытки сохраняются в истории итогового JSON.
+See the latest results, fixes, and limitations in [the live test report (Russian)](tests/LIVE_TEST_RESULTS.md). Rerun selected cases without querying unrelated sources: `python tests/live_suite.py --only "WHOIS" "Contacts:"`. Previous attempts remain in the final JSON report's history.
 
-## Лицензия
+## License
 
-Проект распространяется по лицензии [MIT](LICENSE).
+This project is distributed under the [MIT License](LICENSE).
 
-Автор: **morvein** · Проект: **Concept of Truth**.
+Author: **morvein** · Project: **Concept of Truth**.
